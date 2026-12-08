@@ -1,0 +1,7 @@
+Alias : L1-L1
+Opaque :: L2-L6
+  Nested : L3-L3
+  method : L4-L4
+Nominal := L7-L7
+signature : L8-L8
+value L9-L14
