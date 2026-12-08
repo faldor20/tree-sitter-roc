@@ -1,0 +1,116 @@
+== locals
+1:1-12:1 local.scope  Alias : U64 …
+  4:5-4:11 local.reference  method
+  4:14-4:19 local.scope  |x| x
+    4:15-4:16 local.definition.variable.parameter  x
+      4:15-4:16 local.reference  x
+    4:18-4:19 local.reference  x
+      4:18-4:19 local.scope  x
+  9:1-9:4 local.reference  run
+  9:7-9:20 local.scope  |x| helper(x)
+    9:8-9:9 local.definition.variable.parameter  x
+      9:8-9:9 local.reference  x
+    9:11-9:20 local.scope  helper(x)
+      9:11-9:17 local.reference  helper
+      9:18-9:19 local.reference  x
+  10:1-10:7 local.reference  helper
+  10:10-10:25 local.scope  |x| List.len(x)
+    10:11-10:12 local.definition.variable.parameter  x
+      10:11-10:12 local.reference  x
+    10:14-10:25 local.scope  List.len(x)
+      10:19-10:22 local.reference  len
+      10:23-10:24 local.reference  x
+  11:1-11:6 local.reference  piped
+  11:9-11:23 local.scope  |x| x.helper()
+    11:10-11:11 local.definition.variable.parameter  x
+      11:10-11:11 local.reference  x
+    11:13-11:23 local.scope  x.helper()
+      11:13-11:14 local.reference  x
+      11:15-11:21 local.reference  helper
+
+== indents
+4:14-4:19 indent  |x| x
+  4:18-4:19 indent  x
+9:7-9:20 indent  |x| helper(x)
+  9:11-9:20 indent  helper(x)
+10:10-10:25 indent  |x| List.len(x)
+  10:14-10:25 indent  List.len(x)
+11:9-11:23 indent  |x| x.helper()
+  11:13-11:23 indent  x.helper()
+
+== textobjects
+1:1-1:12 class.around  Alias : U64
+  1:1-1:12 class.inside  Alias : U64
+3:1-5:2 class.around  Opaque :: [].{ …
+  3:1-5:2 class.inside  Opaque :: [].{ …
+    4:14-4:19 function.around  |x| x
+      4:15-4:16 parameter.around  x
+        4:15-4:16 parameter.inside  x
+      4:18-4:19 function.inside  x
+9:7-9:20 function.around  |x| helper(x)
+  9:8-9:9 parameter.around  x
+    9:8-9:9 parameter.inside  x
+  9:11-9:20 function.inside  helper(x)
+    9:18-9:19 parameter.around  x
+      9:18-9:19 parameter.inside  x
+10:10-10:25 function.around  |x| List.len(x)
+  10:11-10:12 parameter.around  x
+    10:11-10:12 parameter.inside  x
+  10:14-10:25 function.inside  List.len(x)
+    10:23-10:24 parameter.around  x
+      10:23-10:24 parameter.inside  x
+11:9-11:23 function.around  |x| x.helper()
+  11:10-11:11 parameter.around  x
+    11:10-11:11 parameter.inside  x
+  11:13-11:23 function.inside  x.helper()
+
+== rainbows
+3:11-3:12 rainbow.bracket  [
+3:12-3:13 rainbow.bracket  ]
+4:14-4:19 rainbow.scope  |x| x
+  4:14-4:15 rainbow.bracket  |
+  4:16-4:17 rainbow.bracket  |
+  4:18-4:19 rainbow.scope  x
+5:1-5:2 rainbow.bracket  }
+7:12-7:13 rainbow.bracket  [
+7:17-7:18 rainbow.bracket  ]
+9:7-9:20 rainbow.scope  |x| helper(x)
+  9:7-9:8 rainbow.bracket  |
+  9:9-9:10 rainbow.bracket  |
+  9:11-9:20 rainbow.scope  helper(x)
+    9:17-9:18 rainbow.bracket  (
+    9:19-9:20 rainbow.bracket  )
+10:10-10:25 rainbow.scope  |x| List.len(x)
+  10:10-10:11 rainbow.bracket  |
+  10:12-10:13 rainbow.bracket  |
+  10:14-10:25 rainbow.scope  List.len(x)
+    10:22-10:23 rainbow.bracket  (
+    10:24-10:25 rainbow.bracket  )
+11:9-11:23 rainbow.scope  |x| x.helper()
+  11:9-11:10 rainbow.bracket  |
+  11:11-11:12 rainbow.bracket  |
+  11:13-11:23 rainbow.scope  x.helper()
+    11:21-11:22 rainbow.bracket  (
+    11:22-11:23 rainbow.bracket  )
+
+== tags
+1:1-1:12 definition.type  Alias : U64
+  1:1-1:6 name  Alias
+3:1-5:2 definition.type  Opaque :: [].{ …
+  3:1-3:7 name  Opaque
+  4:5-4:19 definition.function  method = |x| x
+    4:5-4:11 name  method
+7:1-7:18 definition.type  Nominal := [A, B]
+  7:1-7:8 name  Nominal
+9:1-9:20 definition.function  run = |x| helper(x)
+  9:1-9:4 name  run
+  9:11-9:20 reference.call  helper(x)
+    9:11-9:17 name  helper
+10:1-10:25 definition.function  helper = |x| List.len(x)
+  10:1-10:7 name  helper
+  10:14-10:25 reference.call  List.len(x)
+    10:19-10:22 name  len
+11:1-11:23 definition.function  piped = |x| x.helper()
+  11:1-11:6 name  piped
+  11:13-11:23 reference.call  x.helper()
+    11:15-11:21 name  helper

@@ -137,8 +137,9 @@ Common tasks are available via [justfile](justfile):
 - `just queries-generate` generates editor query outputs.
 - `just queries-check` verifies generated queries are clean.
 - `just fixture-builtin [RELEASE]` downloads the files in [Roc compiler fixtures](#roc-compiler-fixtures) from the Roc commit a nightly was built from. `RELEASE` is a nightly tag such as `nightly-2026-11-10-f7d1f19`, or `latest` (the default).
+- `just queries-snapshot-check` checks the captures of the locals, indents, textobjects, rainbows and tags queries on each `test/fixtures/queries/*.roc` fixture against its `*.captures.txt` snapshot. `just queries-snapshot-update` re-records the snapshots after you review the change. Highlights are tested by `test/highlight`.
 - `just outline-check` checks the Zed outline of each `test/fixtures/outline/*.roc` fixture against its `*.outline.txt` snapshot. `just outline-update` re-records the snapshots after you review the change.
-- `just ci` runs generated-artifact checks, parser metrics, corpus and highlight tests, query checks, the outline check, and the upstream fixture parse.
+- `just ci` runs generated-artifact checks, parser metrics, corpus and highlight tests, query checks, query snapshots, the outline check, and the upstream fixture parse.
 
 ### CI helpers
 
@@ -147,6 +148,7 @@ The following npm scripts are designed for CI:
 - `npm run ts:generate-check` ensures parser generation is clean.
 - `npm run ts:test` runs parser and highlight tests.
 - `npm run queries:check` validates query templating output.
+- `npm run queries:snapshot-check` checks the non-highlight query snapshots.
 - `npm run outline:check` checks the Zed outline snapshots.
 - `npm run fixtures:parse` parses the [Roc compiler fixtures](#roc-compiler-fixtures) and fails on any syntax error.
 - `npm run ci` runs all of the above.

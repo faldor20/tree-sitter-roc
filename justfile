@@ -39,7 +39,15 @@ queries-generate:
 queries-check:
     npm run queries:check
 
-# run CI checks: generation, parser metrics, tests, queries, outline, and upstream fixture parsing
+# Check locals, indents, textobjects, rainbows and tags captures against snapshots.
+queries-snapshot-check:
+    npm run queries:snapshot-check
+
+# Re-record the query capture snapshots after reviewing a change.
+queries-snapshot-update:
+    npm run queries:snapshot-update
+
+# run CI checks: generation, parser metrics, tests, queries, query snapshots, outline, and upstream fixture parsing
 ci:
     npm run ci
 
