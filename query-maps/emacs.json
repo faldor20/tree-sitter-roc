@@ -1,5 +1,12 @@
 {
-  "$emacs": { "featureSections": true, "omitPredicates": true },
+  "$options": { "featureSections": true },
+  "indents": false,
+  "injections": false,
+  "locals": false,
+  "outline": false,
+  "rainbows": false,
+  "tags": false,
+  "textobjects": false,
   "highlights": {
     "_definition": { "capture": "font-lock-variable-name-face", "feature": "definition-names" },
     "attribute": "",

@@ -184,11 +184,8 @@ function assertMappingComplete(mapping, captures, contextLabel) {
 
 // Return the predicate or directive name that begins a parenthesized group,
 // given the offset just past its "(", or null when the group is not one.
-// Tree-sitter skips whitespace and ";" comments between "(" and "#", so
-// "( #eq? ...)" and "(\n  #set! ...)" are predicates too. Predicate names
-// end in "?" and directive names end in "!". Both count here: Emacs treesit
-// rejects every name except eq?, match? and pred?, so directives such as
-// #set! must be omitted from Emacs output along with predicates.
+// Tree-sitter skips whitespace and ";" comments between "(" and "#".
+// Predicate names end in "?" and directive names end in "!".
 function predicateNameAfter(content, offset) {
   // A comment must run to its line end so backtracking cannot stop inside it.
   const match = /^(?:\s|;[^\n]*(?:\n|$))*(#[A-Za-z-]+[?!])/.exec(content.slice(offset));
@@ -273,14 +270,16 @@ function scanQuery(content) {
   return patterns;
 }
 
-function sectionedContent(content, mapping, options) {
+// Group patterns into ";; feature: <name>" sections for Emacs treesit.
+// Emacs uses its own predicate syntax, so patterns with a predicate or
+// directive are left out.
+function sectionedContent(content, mapping) {
   const patterns = scanQuery(content);
   const seen = new Set(patterns.flatMap((pattern) => pattern.captures.map((capture) => capture.name)));
   assertMappingComplete(mapping, seen, "sectioned query");
   const sections = [];
   for (const pattern of patterns) {
-    // Predicate capture references do not determine the feature, but still
-    // need their names rewritten along with the defining capture.
+    if (pattern.captures.some(({ predicate }) => predicate)) continue;
     const features = new Set();
     let retained = false;
     for (const { name } of pattern.captures) {
@@ -296,12 +295,6 @@ function sectionedContent(content, mapping, options) {
       }
     }
     if (!retained) continue;
-    // Inspect every operand of each predicate, not only its first capture.
-    // scanQuery has already excluded quoted strings and semicolon comments.
-    const predicateCaptures = pattern.captures.filter(({ predicate }) => predicate);
-    if (predicateCaptures.some(({ name }) =>
-      mapping[name] === "" || mapping[name] === null || mapping[name] === false)) continue;
-    if (options.omitPredicates && predicateCaptures.length) continue;
     if (features.size !== 1) {
       throw new Error(`Mixed features in pattern: ${pattern.text}`);
     }
@@ -313,30 +306,6 @@ function sectionedContent(content, mapping, options) {
         ? "" : normalizeCaptureName(value.capture);
       text = text.slice(0, capture.start - pattern.start) + replacement +
         text.slice(capture.end - pattern.start);
-    }
-    if (options.predicates) {
-      // Rewrite only predicate tokens, never matching text in strings/comments.
-      const masked = Array.from(text);
-      let quoted = false;
-      let commented = false;
-      for (let i = 0; i < text.length; i += 1) {
-        if (commented) { if (text[i] === "\n") commented = false; masked[i] = " "; }
-        else if (quoted) {
-          masked[i] = " ";
-          if (text[i] === "\\") { i += 1; masked[i] = " "; }
-          else if (text[i] === '"') quoted = false;
-        } else if (text[i] === ";") { commented = true; masked[i] = " "; }
-        else if (text[i] === '"') { quoted = true; masked[i] = " "; }
-      }
-      // Masking turns comments into spaces, so the "(" check below accepts the
-      // same whitespace and comment gaps that predicateNameAfter does.
-      const edits = [...masked.join("").matchAll(/#[A-Za-z-]+[?!]/g)]
-        .filter((match) => options.predicates[match[0]] &&
-          /^\(\s*$/.test("(" + masked.slice(0, match.index).join("").split("(").at(-1)));
-      for (const match of edits.reverse()) {
-        text = text.slice(0, match.index) + options.predicates[match[0]] +
-          text.slice(match.index + match[0].length);
-      }
     }
     // Leading comments hold only comments and whitespace, so the edits above
     // never change their length. Collapse their blank-line runs to one line.
@@ -402,18 +371,16 @@ async function main() {
       const fileKey = path.basename(scmPath, ".scm");
       const mappingForFile =
         mappingRoot && typeof mappingRoot === "object" ? mappingRoot[fileKey] : null;
-      // A map with only highlights deliberately does not generate unrelated
-      // query families. Existing editors still require complete coverage.
+      // `false` skips a query family for this editor.
       if (mappingForFile === false) continue;
-      if (editorName === "emacs" && !mappingForFile) continue;
-      const captures = editorName === "emacs"
+      const sectioned = Boolean(mappingRoot.$options?.featureSections);
+      const captures = sectioned
         ? new Set(scanQuery(content).flatMap((pattern) => pattern.captures.map(({ name }) => name)))
         : collectCaptures(content);
       const contextLabel = `${editorName}/${fileKey}`;
       assertMappingComplete(mappingForFile, captures, contextLabel);
-      const options = mappingRoot.$emacs || {};
-      const output = options.featureSections
-        ? sectionedContent(content, mappingForFile, options)
+      const output = sectioned
+        ? sectionedContent(content, mappingForFile)
         : applyMappingToContent(content, mappingForFile);
 
       const relativePath = path.relative(rootDir, scmPath);

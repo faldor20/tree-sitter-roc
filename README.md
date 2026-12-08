@@ -151,8 +151,6 @@ The following npm scripts are designed for CI:
 - `npm run fixtures:parse` parses the [Roc compiler fixtures](#roc-compiler-fixtures) and fails on any syntax error.
 - `npm run ci` runs all of the above.
 
-`npm run highlight:carets` is an optional, stricter check that each `^` in a highlight test covers exactly one whole token.
-
 ### Roc compiler fixtures
 
 `test/fixtures/roc-compiler/` holds files copied unchanged from the Roc compiler
@@ -169,7 +167,7 @@ license. Copyright © 2019 Richard Feldman and subsequent Roc authors <roc-lang.
 
 `source.json` records the [Roc nightly](https://github.com/roc-lang/nightlies/releases)
 the files come from, the Roc commit that nightly was built from, and each file's
-upstream path, download URL, byte count and SHA-256.
+download URL.
 
 To update the fixtures, run `just fixture-builtin` for the latest nightly, or
 `just fixture-builtin nightly-YYYY-MM-DD-<commit>` for a specific one. Set

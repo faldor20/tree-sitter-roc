@@ -27,7 +27,6 @@
     "queries:check": "node tools/template-queries.js --queries-dir queries && node tools/check-emacs-query-generator.js && git diff --exit-code queries-generated",
     "outline:check": "node tools/check-zed-outline.js",
     "outline:update": "node tools/check-zed-outline.js --update",
-    "highlight:carets": "node tools/check-highlight-carets.js",
     "fixtures:parse": "tree-sitter parse --quiet test/fixtures/roc-compiler/all_syntax_test.roc test/fixtures/roc-compiler/Builtin.roc",
     "ci": "npm run ts:generate-check && npm run ts:metrics-check && npm run ts:test && npm run queries:check && npm run outline:check && npm run fixtures:parse"
   },
