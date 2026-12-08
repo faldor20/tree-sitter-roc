@@ -1,6 +1,10 @@
 # tree-sitter grammar for roc
 
-## installing
+## Prerequisites
+
+Make sure you have [tree-sitter](https://tree-sitter.github.io/tree-sitter/) CLI installed on your machine.
+
+## Installing
 
 Reference it from your editor somehow.
 //TODO
@@ -51,19 +55,56 @@ cp ./queries-generated/helix/queries/* '~/.config/helix/runtime/queries/roc/'
 
 ### Neovim
 
-#### Via nvim-treesitter plugin
+_checked with `nvim v0.12.4` and `tree-sitter 0.27.2`_
 
-Install the [nvim-treesitter](https://github.com/nvim-treesitter/nvim-treesitter?tab=readme-ov-file#installation) plugin using your favorite package manager. The Roc language is [supported by nvim-treesitter](https://github.com/nvim-treesitter/nvim-treesitter?tab=readme-ov-file#supported-languages). Install it with the command:
+#### nvim-treesitter plugin
+
+Install the [nvim-treesitter](https://github.com/nvim-treesitter/nvim-treesitter?tab=readme-ov-file#installation) plugin using your favorite package manager.
+
+If using [Plug](https://junegunn.github.io/vim-plug/), add:
+
+```
+Plug 'nvim-treesitter/nvim-treesitter', {'do': ':TSUpdate'}
+```
+
+The Roc language is [supported by nvim-treesitter](https://github.com/nvim-treesitter/nvim-treesitter?tab=readme-ov-file#supported-languages). Install it with the command:
 
 ```vim
 :TSInstall roc
 ```
 
-#### Manually
+_If you see an error check `:messages` for more details._
 
-Add the code in `neovim/roc.lua` to your config somewhere.
-Copy the folder `queries-generated/neovim/queries` to your neovim config at `after/` or in a custom neovim plugin at its root directory `./`
-eg: `after/queries/roc/highlights.lua`or `my_roc_plugin/queries/roc/highlights.lua`
+#### add custom roc queries
+
+From your neovim config root:
+
+1. Add the code in `neovim/roc.lua` to `/lua/roc.lua`.
+1. If you're using init.vim, add `lua require("roc")`.
+1. If you're using init.lua, add `require("roc")`.
+1. Copy the contents of `queries-generated/neovim/queries` to `/after/queries/roc/`.
+
+_Check `:echo stdpath('config')` if you're not sure where the config is._
+
+The config directory should now look like:
+
+```
+.
+├── ...
+├── init.vim (or init.lua)
+├── lua
+│   └── roc.lua
+└── after
+    └── queries
+        └── roc
+            ├── highlights.scm
+            ├── indents.scm
+            ├── injections.scm
+            ├── locals.scm
+            ├── rainbows.scm
+            ├── tags.scm
+            └── textobjects.scm
+```
 
 ### Emacs
 
