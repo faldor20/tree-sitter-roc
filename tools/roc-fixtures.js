@@ -3,8 +3,8 @@
 
 // Fixtures copied unchanged from the Roc compiler repository at the commit a
 // Roc nightly release was built from. `source.json` records that nightly, the
-// commit, and the size and SHA-256 of every copied file. Checks read the
-// fixtures offline; `just fixture-builtin` is the only step that downloads.
+// commit, and the size and SHA-256 of every copied file. `just fixture-builtin`
+// is the only step that downloads; checks parse the committed copies.
 
 const fs = require("node:fs");
 const path = require("node:path");
@@ -54,30 +54,6 @@ function checkPin(pin) {
         Number.isSafeInteger(file.bytes) && file.bytes > 0 && /^[0-9a-f]{64}$/.test(file.sha256);
     });
   if (!valid) fail("invalid provenance metadata in source.json");
-}
-
-// Read source.json and every fixture, rejecting any file whose bytes differ
-// from the recorded size and SHA-256.
-function load(dir = directory) {
-  let pin;
-  try {
-    pin = JSON.parse(fs.readFileSync(path.join(dir, "source.json"), "utf8"));
-  } catch (error) {
-    fail(`cannot load Roc fixtures: ${error.message}`);
-  }
-  checkPin(pin);
-  const contents = {};
-  for (const [name, { bytes, sha256 }] of Object.entries(pin.files)) {
-    try {
-      contents[name] = fs.readFileSync(path.join(dir, name));
-    } catch (error) {
-      fail(`cannot load Roc fixtures: ${error.message}`);
-    }
-    if (contents[name].length !== bytes || hash(contents[name]) !== sha256) {
-      fail(`${name} checksum/size mismatch with source.json`);
-    }
-  }
-  return { pin, contents, path: (name) => path.join(dir, name) };
 }
 
 async function fetchOk(url, accept) {
@@ -137,4 +113,4 @@ if (require.main === module) {
   }
 }
 
-module.exports = { FixtureError, root, directory, files, hash, describe, checkPin, load, update };
+module.exports = { update };

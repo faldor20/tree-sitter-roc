@@ -4,9 +4,13 @@
 fixture-builtin RELEASE="latest":
     node tools/roc-fixtures.js {{RELEASE}}
 
-# Check the Zed outline against the Builtin.roc snapshot.
+# Check the Zed outline of each test/fixtures/outline fixture against its snapshot.
 outline-check:
     npm run outline:check
+
+# Re-record the Zed outline snapshots after reviewing a change.
+outline-update:
+    npm run outline:update
 
 test-gen:
     npm run ts:generate && npm run ts:test
@@ -19,9 +23,9 @@ test:
 test-update:
     ./node_modules/.bin/tree-sitter test --update
 
-# run the pinned generator and verify generated files are clean and well-formed
+# run the pinned generator and verify generated files are clean
 generate-check:
-    ./node_modules/.bin/tree-sitter generate && node tools/check-node-types.js --self-test && git diff --exit-code src/parser.c src/grammar.json src/node-types.json
+    npm run ts:generate-check
 
 # fail when generated parser complexity exceeds the reviewed budget
 parser-metrics-check:
@@ -33,9 +37,9 @@ queries-generate:
 
 # generate queries and verify output is clean
 queries-check:
-    node tools/template-queries.js --queries-dir queries && node tools/check-emacs-query-generator.js && node tools/check-neovim-try-highlight.js --self-test && git diff --exit-code queries-generated
+    npm run queries:check
 
-# run CI checks: generation, parser metrics, tests, and queries
+# run CI checks: generation, parser metrics, tests, queries, outline, and upstream fixture parsing
 ci:
     npm run ci
 
