@@ -1,26 +1,30 @@
 == locals
 1:1-12:1 local.scope  Alias : U64 …
-  4:5-4:11 local.reference  method
+  4:5-4:11 local.definition.function  method
+    4:5-4:11 local.reference  method
   4:14-4:19 local.scope  |x| x
     4:15-4:16 local.definition.variable.parameter  x
       4:15-4:16 local.reference  x
     4:18-4:19 local.reference  x
       4:18-4:19 local.scope  x
-  9:1-9:4 local.reference  run
+  9:1-9:4 local.definition.function  run
+    9:1-9:4 local.reference  run
   9:7-9:20 local.scope  |x| helper(x)
     9:8-9:9 local.definition.variable.parameter  x
       9:8-9:9 local.reference  x
     9:11-9:20 local.scope  helper(x)
       9:11-9:17 local.reference  helper
       9:18-9:19 local.reference  x
-  10:1-10:7 local.reference  helper
+  10:1-10:7 local.definition.function  helper
+    10:1-10:7 local.reference  helper
   10:10-10:25 local.scope  |x| List.len(x)
     10:11-10:12 local.definition.variable.parameter  x
       10:11-10:12 local.reference  x
     10:14-10:25 local.scope  List.len(x)
       10:19-10:22 local.reference  len
       10:23-10:24 local.reference  x
-  11:1-11:6 local.reference  piped
+  11:1-11:6 local.definition.function  piped
+    11:1-11:6 local.reference  piped
   11:9-11:23 local.scope  |x| x.helper()
     11:10-11:11 local.definition.variable.parameter  x
       11:10-11:11 local.reference  x

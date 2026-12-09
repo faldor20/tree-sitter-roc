@@ -70,7 +70,9 @@
     "injection.language": "injection.language"
   },
   "locals": {
-    "local.definition.variable.parameter": "local.definition",
+    "local.definition.function": "local.definition.function",
+    "local.definition.variable": "local.definition.var",
+    "local.definition.variable.parameter": "local.definition.parameter",
     "local.reference": "local.reference",
     "local.scope": "local.scope"
   },

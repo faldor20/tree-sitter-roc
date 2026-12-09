@@ -71,9 +71,30 @@
 (provides_list (identifier)@local.reference)
 
 
-; (value_declaration(decl_left 
-;   (identifier_pattern 
-;    (identifier)@local.definition)))
+; Declared names. The kind matters: editors that colour references by their
+; definition would otherwise lose function highlighting on calls to local
+; functions. These must come before the catch-all reference below.
+(value_declaration
+  pattern: (decl_left (identifier_pattern (identifier) @local.definition.function))
+  body: (anon_fun_expr))
+(value_declaration
+  pattern: (decl_left (identifier_pattern (identifier) @local.definition.variable))
+  body: [
+    (bin_op_expr) (break_expr) (const) (crash_expr) (dbg_expr)
+    (early_return_expr) (field_access_expr) (for_expr) (function_call_pnc_expr)
+    (if_expr) (list_expr) (match_expr) (nominal_constructor_expr)
+    (nominal_record_expr) (operator_as_function_expr) (parenthesized_expr)
+    (prefixed_expression) (record_expr) (suffix_op_expr) (tag_expr)
+    (todo_expr) (tuple_access_expr) (tuple_expr) (variable_expr) (while_expr)
+    (body_expression)
+  ])
+(decl_left (_ (identifier_pattern (identifier) @local.definition.variable)))
+(decl_left (_ (_ (identifier_pattern (identifier) @local.definition.variable))))
+(decl_left (_ (_ (_ (identifier_pattern (identifier) @local.definition.variable)))))
+(var_declaration name: (identifier) @local.definition.variable)
+(match_branch pattern: (identifier_pattern (identifier) @local.definition.variable))
+(match_branch pattern: (_ (identifier_pattern (identifier) @local.definition.variable)))
+(match_branch pattern: (_ (_ (identifier_pattern (identifier) @local.definition.variable))))
 
 ;;This would make parameters that are functions not get highlighted as functions but as parameters.. not sure if that's something we ever want 
 ; (argument_patterns(identifier_pattern
