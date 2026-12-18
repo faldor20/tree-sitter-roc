@@ -70,6 +70,8 @@ module.exports = grammar({
     // Record shorthand, fields, and annotations reuse the same punctuation in
     // expression and pattern contexts.
     [$.record_field_pattern, $.record_field_expr],
+    [$.record_field_expr, $.record_field_pattern, $.long_identifier],
+    [$.record_field_expr, $.long_identifier],
     [$.record_field_pattern, $.record_field_expr, $.annotation_pre_colon],
     [$.record_field_expr, $.annotation_pre_colon],
     [$.record_field_expr, $._atomic_pattern],
@@ -362,11 +364,9 @@ module.exports = grammar({
     //RECORDS
 
     record_field_expr: ($) =>
-      prec.right(
-        seq(
-          $.field_name,
-          optional(seq(":", choice($.expr_body, alias("_", $.unset_record_field)))),
-        ),
+      choice(
+        prec(PREC.FIELD_ACCESS_START + 1, $.field_name),
+        prec.right(seq($.field_name, ":", choice($.expr_body, alias("_", $.unset_record_field)))),
       ),
 
     record_expr: ($) =>
@@ -446,7 +446,7 @@ module.exports = grammar({
     tuple_pattern: ($) => seq("(", $._tuple_pattern_body, ")"),
 
     _tuple_pattern_body: ($) =>
-      seq($._atomic_pattern, ",", optional(sep1_tail($._atomic_pattern, ","))),
+      seq($._atomic_pattern, ",", optional($._pattern_args)),
 
     argument_patterns: ($) => $._pattern_args,
 
@@ -494,7 +494,10 @@ module.exports = grammar({
     _record_pattern_fields: ($) =>
       sep1_tail(choice($.spread_pattern, $.record_field_pattern), ","),
 
-    record_field_pattern: ($) => seq($.field_name, optional(seq(":", $._atomic_pattern))),
+    // In `{ x } = ...`, keep the pattern alive alongside a block ending in
+    // a bare identifier until the token after the closing brace decides.
+    record_field_pattern: ($) =>
+      choice(prec(PREC.FIELD_ACCESS_START + 1, $.field_name), seq($.field_name, ":", $._atomic_pattern)),
     //###--------####
     //### HEADER ####
     //###--------###
