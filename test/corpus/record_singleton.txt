@@ -1,0 +1,56 @@
+================================================================================
+Single-field record destructure at module scope
+================================================================================
+{ x } = { x: 1 }
+--------------------------------------------------------------------------------
+
+(file
+  (value_declaration
+    (decl_left
+      (record_pattern
+        (record_field_pattern
+          (field_name))))
+    body: (expr_body
+      (record_expr
+        (record_field_expr
+          (field_name)
+          (expr_body
+            (const
+              (int))))))))
+
+================================================================================
+A single field can bind a local name before a block returns a record
+================================================================================
+pair = |r, y| {
+    { x } = r
+    { x, y }
+}
+--------------------------------------------------------------------------------
+
+(file
+  (value_declaration
+    (decl_left
+      (identifier_pattern
+        (identifier)))
+    body: (expr_body
+      (anon_fun_expr
+        args: (argument_patterns
+          (identifier_pattern
+            (identifier))
+          (identifier_pattern
+            (identifier)))
+        body: (expr_body
+          (body_expression
+            (value_declaration
+              (decl_left
+                (record_pattern
+                  (record_field_pattern
+                    (field_name))))
+              body: (expr_body
+                (variable_expr
+                  (identifier))))
+            (record_expr
+              (record_field_expr
+                (field_name))
+              (record_field_expr
+                (field_name)))))))))
