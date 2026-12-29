@@ -12,33 +12,31 @@ a=
 
 (file
   (value_declaration
-    (decl_left
+    pattern: (decl_left
       (identifier_pattern
         (identifier)))
-    body: (expr_body
-      (bin_op_expr
-        part: (variable_expr
-          (identifier))
-        part: (operator)
-        part: (function_call_pnc_expr
-          caller: (variable_expr
-            (identifier)))
-        part: (operator)
-        part: (function_call_pnc_expr
-          caller: (variable_expr
-            (identifier))))))
+    body: (bin_op_expr
+      part: (variable_expr
+        (identifier))
+      part: (operator)
+      part: (function_call_pnc_expr
+        caller: (variable_expr
+          (identifier)))
+      part: (operator)
+      part: (function_call_pnc_expr
+        caller: (variable_expr
+          (identifier)))))
   (value_declaration
-    (decl_left
+    pattern: (decl_left
       (identifier_pattern
         (identifier)))
-    body: (expr_body
-      (bin_op_expr
-        part: (variable_expr
-          (identifier))
-        part: (operator)
-        part: (function_call_pnc_expr
-          caller: (variable_expr
-            (identifier)))))))
+    body: (bin_op_expr
+      part: (variable_expr
+        (identifier))
+      part: (operator)
+      part: (function_call_pnc_expr
+        caller: (variable_expr
+          (identifier))))))
 
 ================================================================================
 modern ranges and pipelines
@@ -54,58 +52,470 @@ lambda_result = values |> (|items| items)
     (decl_left
       (identifier_pattern
         (identifier)))
-    (expr_body
-      (bin_op_expr
-        (const
-          (int))
-        (operator)
-        (variable_expr
-          (identifier)))))
+    (bin_op_expr
+      (const
+        (int))
+      (operator)
+      (variable_expr
+        (identifier))))
   (value_declaration
     (decl_left
       (identifier_pattern
         (identifier)))
-    (expr_body
-      (bin_op_expr
-        (const
-          (int))
-        (operator)
-        (const
-          (int)))))
+    (bin_op_expr
+      (const
+        (int))
+      (operator)
+      (const
+        (int))))
   (value_declaration
     (decl_left
       (identifier_pattern
         (identifier)))
-    (expr_body
-      (bin_op_expr
-        (variable_expr
-          (identifier))
-        (operator)
+    (bin_op_expr
+      (variable_expr
+        (identifier))
+      (operator)
+      (variable_expr
+        (module)
+        (identifier))
+      (operator)
+      (function_call_pnc_expr
         (variable_expr
           (module)
           (identifier))
-        (operator)
-        (function_call_pnc_expr
-          (variable_expr
-            (module)
-            (identifier))
-          (const
-            (string))))))
+        (const
+          (string)))))
   (value_declaration
     (decl_left
       (identifier_pattern
         (identifier)))
-    (expr_body
-      (bin_op_expr
-        (variable_expr
-          (identifier))
-        (operator)
-        (parenthesized_expr
-          (expr_body
-            (anon_fun_expr
-              (argument_patterns
-                (identifier_pattern
-                  (identifier)))
-              (expr_body
-                (variable_expr
-                  (identifier))))))))))
+    (bin_op_expr
+      (variable_expr
+        (identifier))
+      (operator)
+      (parenthesized_expr
+        (anon_fun_expr
+          (argument_patterns
+            (identifier_pattern
+              (identifier)))
+          (variable_expr
+            (identifier)))))))
+
+================================================================================
+try operators and whitespace boundaries
+================================================================================
+infix = a ? b
+handler_pipe = a ? |e| E(e) |> f
+flat = a ? (|e| E(e)) |> f
+mixed = a ?? b ? c
+line_suffix = a?
+next = b
+line_infix = a ?
+  b
+line_split = a
+  ? b
+--------------------------------------------------------------------------------
+
+(file
+  (value_declaration
+    (decl_left
+      (identifier_pattern
+        (identifier)))
+    (bin_op_expr
+      (variable_expr
+        (identifier))
+      (try_operator)
+      (variable_expr
+        (identifier))))
+  (value_declaration
+    (decl_left
+      (identifier_pattern
+        (identifier)))
+    (bin_op_expr
+      (variable_expr
+        (identifier))
+      (try_operator)
+      (anon_fun_expr
+        (argument_patterns
+          (identifier_pattern
+            (identifier)))
+        (bin_op_expr
+          (function_call_pnc_expr
+            (tag_expr
+              (tag
+                (identifier)))
+            (variable_expr
+              (identifier)))
+          (operator)
+          (variable_expr
+            (identifier))))))
+  (value_declaration
+    (decl_left
+      (identifier_pattern
+        (identifier)))
+    (bin_op_expr
+      (variable_expr
+        (identifier))
+      (try_operator)
+      (parenthesized_expr
+        (anon_fun_expr
+          (argument_patterns
+            (identifier_pattern
+              (identifier)))
+          (function_call_pnc_expr
+            (tag_expr
+              (tag
+                (identifier)))
+            (variable_expr
+              (identifier)))))
+      (operator)
+      (variable_expr
+        (identifier))))
+  (value_declaration
+    (decl_left
+      (identifier_pattern
+        (identifier)))
+    (bin_op_expr
+      (variable_expr
+        (identifier))
+      (operator)
+      (variable_expr
+        (identifier))
+      (try_operator)
+      (variable_expr
+        (identifier))))
+  (value_declaration
+    (decl_left
+      (identifier_pattern
+        (identifier)))
+    (suffix_op_expr
+      (variable_expr
+        (identifier))
+      (try_operator)))
+  (value_declaration
+    (decl_left
+      (identifier_pattern
+        (identifier)))
+    (variable_expr
+      (identifier)))
+  (value_declaration
+    (decl_left
+      (identifier_pattern
+        (identifier)))
+    (bin_op_expr
+      (variable_expr
+        (identifier))
+      (try_operator)
+      (variable_expr
+        (identifier))))
+  (value_declaration
+    (decl_left
+      (identifier_pattern
+        (identifier)))
+    (bin_op_expr
+      (variable_expr
+        (identifier))
+      (try_operator)
+      (variable_expr
+        (identifier)))))
+
+================================================================================
+postfix question mark does not absorb a spaced operand
+================================================================================
+postfix = a? b
+--------------------------------------------------------------------------------
+
+(file
+  (value_declaration
+    (decl_left
+      (identifier_pattern
+        (identifier)))
+    (suffix_op_expr
+      (variable_expr
+        (identifier))
+      (try_operator)))
+  (expr_body
+    (variable_expr
+      (identifier))))
+
+======================================
+operator recovery: incomplete pipeline
+======================================
+
+before = 1
+broken = a |>
+after = 2
+last = after + 3
+
+---
+
+(file
+  (value_declaration
+    pattern: (decl_left
+      (identifier_pattern
+        (identifier)))
+    body: (const
+      (int)))
+  (value_declaration
+    pattern: (decl_left
+      (identifier_pattern
+        (identifier)))
+    body: (bin_op_expr
+      part: (variable_expr
+        (identifier))
+      part: (operator)
+      part: (variable_expr
+        (identifier))))
+  (ERROR)
+  (expr_body
+    (const
+      (int)))
+  (value_declaration
+    pattern: (decl_left
+      (identifier_pattern
+        (identifier)))
+    body: (bin_op_expr
+      part: (variable_expr
+        (identifier))
+      part: (operator)
+      part: (const
+        (int)))))
+
+======================================
+operator recovery: incomplete addition
+======================================
+
+before = 1
+broken = a +
+after = 2
+last = after + 3
+
+---
+
+(file
+  (value_declaration
+    pattern: (decl_left
+      (identifier_pattern
+        (identifier)))
+    body: (const
+      (int)))
+  (value_declaration
+    pattern: (decl_left
+      (identifier_pattern
+        (identifier)))
+    body: (bin_op_expr
+      part: (variable_expr
+        (identifier))
+      part: (operator)
+      part: (variable_expr
+        (identifier))))
+  (ERROR)
+  (expr_body
+    (const
+      (int)))
+  (value_declaration
+    pattern: (decl_left
+      (identifier_pattern
+        (identifier)))
+    body: (bin_op_expr
+      part: (variable_expr
+        (identifier))
+      part: (operator)
+      part: (const
+        (int)))))
+
+===============================================
+operator recovery: incomplete operator function
+===============================================
+
+before = 1
+broken = (+
+after = 2
+last = after + 3
+
+---
+
+(file
+  (value_declaration
+    pattern: (decl_left
+      (identifier_pattern
+        (identifier)))
+    body: (const
+      (int)))
+  (value_declaration
+    pattern: (decl_left
+      (identifier_pattern
+        (identifier)))
+    body: (operator_as_function_expr
+      operator: (operator_identifier)
+      (MISSING ")")))
+  (value_declaration
+    pattern: (decl_left
+      (identifier_pattern
+        (identifier)))
+    body: (const
+      (int)))
+  (value_declaration
+    pattern: (decl_left
+      (identifier_pattern
+        (identifier)))
+    body: (bin_op_expr
+      part: (variable_expr
+        (identifier))
+      part: (operator)
+      part: (const
+        (int)))))
+
+===================================
+operator recovery: doubled pipeline
+===================================
+
+before = 1
+broken = a |>|> b
+after = 2
+last = after + 3
+
+---
+
+(file
+  (value_declaration
+    pattern: (decl_left
+      (identifier_pattern
+        (identifier)))
+    body: (const
+      (int)))
+  (value_declaration
+    pattern: (decl_left
+      (identifier_pattern
+        (identifier)))
+    body: (bin_op_expr
+      part: (variable_expr
+        (identifier))
+      (ERROR
+        (operator_identifier))
+      part: (operator)
+      part: (variable_expr
+        (identifier))))
+  (value_declaration
+    pattern: (decl_left
+      (identifier_pattern
+        (identifier)))
+    body: (const
+      (int)))
+  (value_declaration
+    pattern: (decl_left
+      (identifier_pattern
+        (identifier)))
+    body: (bin_op_expr
+      part: (variable_expr
+        (identifier))
+      part: (operator)
+      part: (const
+        (int)))))
+
+==========================================
+operator recovery: pipeline at end of file
+==========================================
+
+broken = a |>
+
+---
+
+(file
+  (value_declaration
+    pattern: (decl_left
+      (identifier_pattern
+        (identifier)))
+    body: (variable_expr
+      (identifier)))
+  (ERROR
+    (operator_identifier)))
+
+===============
+operator trivia
+===============
+
+no_gap = a+b
+tabs = a	+	b
+multiple_spaces = a   +   b
+doc_between = a + ## operand documentation
+    b
+comment = a + # comment
+    b
+minus = a-1
+negative = (-1)
+
+---
+
+(file
+  (value_declaration
+    (decl_left
+      (identifier_pattern
+        (identifier)))
+    (bin_op_expr
+      (variable_expr
+        (identifier))
+      (operator)
+      (variable_expr
+        (identifier))))
+  (value_declaration
+    (decl_left
+      (identifier_pattern
+        (identifier)))
+    (bin_op_expr
+      (variable_expr
+        (identifier))
+      (operator)
+      (variable_expr
+        (identifier))))
+  (value_declaration
+    (decl_left
+      (identifier_pattern
+        (identifier)))
+    (bin_op_expr
+      (variable_expr
+        (identifier))
+      (operator)
+      (variable_expr
+        (identifier))))
+  (value_declaration
+    (decl_left
+      (identifier_pattern
+        (identifier)))
+    (bin_op_expr
+      (variable_expr
+        (identifier))
+      (operator)
+      (doc_comment)
+      (variable_expr
+        (identifier))))
+  (value_declaration
+    (decl_left
+      (identifier_pattern
+        (identifier)))
+    (bin_op_expr
+      (variable_expr
+        (identifier))
+      (operator)
+      (line_comment)
+      (variable_expr
+        (identifier))))
+  (value_declaration
+    (decl_left
+      (identifier_pattern
+        (identifier)))
+    (bin_op_expr
+      (variable_expr
+        (identifier))
+      (operator)
+      (const
+        (int))))
+  (value_declaration
+    (decl_left
+      (identifier_pattern
+        (identifier)))
+    (parenthesized_expr
+      (prefixed_expression
+        (operator_identifier)
+        (int)))))

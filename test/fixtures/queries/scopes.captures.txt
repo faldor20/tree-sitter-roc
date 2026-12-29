@@ -1,0 +1,463 @@
+== locals
+1:1-64:1 local.scope  app [main!] { pf: platform "./platform/main.roc" } …
+  1:6-1:11 local.reference  main!
+    1:6-1:11 local.reference  main!
+  1:15-1:17 local.reference  pf
+  3:1-3:6 local.reference  outer
+  3:9-10:2 local.scope  |x| { …
+    3:10-3:11 local.definition.variable.parameter  x
+      3:10-3:11 local.reference  x
+    3:13-10:2 local.scope  { …
+      4:5-4:10 local.reference  local
+      4:13-4:18 local.scope  |x| x
+        4:14-4:15 local.definition.variable.parameter  x
+          4:14-4:15 local.reference  x
+        4:17-4:18 local.reference  x
+          4:17-4:18 local.scope  x
+      5:5-5:8 local.reference  use
+      5:11-5:20 local.scope  |y| x + y
+        5:12-5:13 local.definition.variable.parameter  y
+          5:12-5:13 local.reference  y
+        5:15-5:20 local.scope  x + y
+          5:15-5:16 local.reference  x
+          5:19-5:20 local.reference  y
+      6:11-6:12 local.reference  x
+      7:9-7:36 local.scope  Ok(value) => |z| value + z,
+        7:9-7:11 local.reference  Ok
+        7:12-7:17 local.reference  value
+        7:22-7:35 local.scope  |z| value + z
+          7:23-7:24 local.definition.variable.parameter  z
+            7:23-7:24 local.reference  z
+          7:26-7:35 local.scope  value + z
+            7:26-7:31 local.reference  value
+            7:34-7:35 local.reference  z
+      8:9-8:29 local.scope  Err(other) => other,
+        8:9-8:12 local.reference  Err
+        8:13-8:18 local.reference  other
+        8:23-8:28 local.reference  other
+          8:23-8:28 local.scope  other
+  12:1-12:6 local.reference  check
+  12:9-16:2 local.scope  |input| { …
+    12:10-12:15 local.definition.variable.parameter  input
+      12:10-12:15 local.reference  input
+    12:17-16:2 local.scope  { …
+      13:12-13:22 local.scope  input == 1
+        13:12-13:17 local.reference  input
+      14:9-14:16 local.reference  counter
+      14:19-14:24 local.reference  input
+        14:19-14:24 local.scope  input
+      15:5-15:12 local.reference  counter
+  18:8-18:14 local.scope  1 == 1
+  19:1-19:8 local.reference  message
+  19:11-19:23 local.scope  crash "oops"
+    19:17-19:23 local.scope  "oops"
+  20:1-20:9 local.reference  returned
+  20:12-20:20 local.scope  return 2
+    20:19-20:20 local.scope  2
+  21:1-21:14 local.reference  parenthesized
+  21:17-21:20 local.scope  (3)
+    21:18-21:19 local.scope  3
+  22:1-22:7 local.reference  record
+  22:10-22:20 local.scope  {field: 4}
+    22:18-22:19 local.scope  4
+  23:1-23:9 local.reference  debugged
+  23:12-23:17 local.scope  dbg 5
+    23:16-23:17 local.scope  5
+  24:1-24:11 local.reference  standalone
+  24:14-24:19 local.scope  { 6 }
+  27:1-27:10 local.reference  plain_int
+  27:13-27:15 local.scope  42
+  28:1-28:11 local.reference  plain_name
+  28:14-28:23 local.reference  plain_int
+    28:14-28:23 local.scope  plain_int
+  29:1-29:9 local.reference  computed
+  29:12-29:25 local.scope  plain_int + 1
+    29:12-29:21 local.reference  plain_int
+  30:1-30:7 local.reference  called
+  30:10-30:31 local.scope  I64.to_f64(plain_int)
+    30:14-30:20 local.reference  to_f64
+    30:21-30:30 local.reference  plain_int
+  31:1-31:6 local.reference  items
+  31:9-31:23 local.scope  [plain_int, 2]
+    31:10-31:19 local.reference  plain_int
+  32:1-32:12 local.reference  conditional
+  32:15-32:49 local.scope  if plain_int == 1 { 1 } else { 2 }
+    32:18-32:27 local.reference  plain_int
+    32:33-32:38 local.scope  { 1 }
+    32:44-32:49 local.scope  { 2 }
+  33:1-33:9 local.reference  selected
+  33:12-33:46 local.scope  match plain_int { 0 => 1, _ => 2 }
+    33:18-33:27 local.reference  plain_int
+    33:30-33:37 local.scope  0 => 1,
+      33:35-33:36 local.scope  1
+    33:38-33:44 local.scope  _ => 2
+      33:43-33:44 local.scope  2
+  34:1-34:8 local.reference  negated
+  34:11-34:21 local.scope  -plain_int
+    34:12-34:21 local.reference  plain_int
+  35:1-35:6 local.reference  field
+  35:9-35:22 local.scope  holder.member
+    35:9-35:15 local.reference  holder
+    35:16-35:22 local.reference  member
+  36:1-36:7 local.reference  suffix
+  36:10-36:17 local.scope  called?
+    36:10-36:16 local.reference  called
+  37:1-37:7 local.reference  tagged
+  37:10-37:23 local.scope  Ok(plain_int)
+    37:10-37:12 local.reference  Ok
+    37:13-37:22 local.reference  plain_int
+  38:1-38:11 local.reference  empty_list
+  38:14-38:16 local.scope  []
+  39:1-39:15 local.reference  function_value
+  39:18-39:37 local.scope  |argument| argument
+    39:19-39:27 local.definition.variable.parameter  argument
+      39:19-39:27 local.reference  argument
+    39:29-39:37 local.reference  argument
+      39:29-39:37 local.scope  argument
+  40:1-40:12 local.reference  block_value
+  40:15-40:28 local.scope  { plain_int }
+    40:17-40:26 local.reference  plain_int
+  41:1-41:7 local.reference  lookup
+  41:10-41:17 local.scope  items.0
+    41:10-41:15 local.reference  items
+  42:1-42:13 local.reference  record_value
+  42:16-42:34 local.scope  {entry: plain_int}
+    42:24-42:33 local.reference  plain_int
+      42:24-42:33 local.scope  plain_int
+  43:1-43:13 local.reference  return_value
+  43:16-43:32 local.scope  return plain_int
+    43:23-43:32 local.reference  plain_int
+      43:23-43:32 local.scope  plain_int
+  44:1-44:12 local.reference  crash_value
+  44:15-44:27 local.scope  crash "oops"
+    44:21-44:27 local.scope  "oops"
+  45:1-45:20 local.reference  parenthesized_value
+  45:23-45:34 local.scope  (plain_int)
+    45:24-45:33 local.reference  plain_int
+      45:24-45:33 local.scope  plain_int
+  46:1-46:12 local.reference  debug_value
+  46:15-46:28 local.scope  dbg plain_int
+    46:19-46:28 local.reference  plain_int
+      46:19-46:28 local.scope  plain_int
+  48:1-48:7 local.reference  nested
+  48:10-63:2 local.scope  |value| { …
+    48:11-48:16 local.definition.variable.parameter  value
+      48:11-48:16 local.reference  value
+    48:18-63:2 local.scope  { …
+      49:5-49:18 local.reference  constant_body
+      49:21-49:22 local.scope  1
+      50:5-50:18 local.reference  variable_body
+      50:21-50:26 local.reference  value
+        50:21-50:26 local.scope  value
+      51:5-51:16 local.reference  binary_body
+      51:19-51:28 local.scope  value + 1
+        51:19-51:24 local.reference  value
+      52:5-52:14 local.reference  call_body
+      52:17-52:34 local.scope  I64.to_f64(value)
+        52:21-52:27 local.reference  to_f64
+        52:28-52:33 local.reference  value
+      53:5-53:14 local.reference  list_body
+      53:17-53:24 local.scope  [value]
+        53:18-53:23 local.reference  value
+      54:5-54:12 local.reference  if_body
+      54:15-54:49 local.scope  if value == 1 { value } else { 2 }
+        54:18-54:23 local.reference  value
+        54:29-54:38 local.scope  { value }
+          54:31-54:36 local.reference  value
+        54:44-54:49 local.scope  { 2 }
+      55:5-55:15 local.reference  match_body
+      55:18-55:52 local.scope  match value { 0 => 1, _ => value }
+        55:24-55:29 local.reference  value
+        55:32-55:39 local.scope  0 => 1,
+          55:37-55:38 local.scope  1
+        55:40-55:50 local.scope  _ => value
+          55:45-55:50 local.reference  value
+            55:45-55:50 local.scope  value
+      56:5-56:16 local.reference  prefix_body
+      56:19-56:25 local.scope  -value
+        56:20-56:25 local.reference  value
+      57:12-57:17 local.reference  value
+        57:12-57:17 local.scope  value
+      58:9-58:16 local.reference  mutable
+      58:19-58:28 local.scope  value + 2
+        58:19-58:24 local.reference  value
+      59:11-59:16 local.reference  value
+      60:9-60:24 local.scope  0 => value + 1,
+        60:14-60:23 local.scope  value + 1
+          60:14-60:19 local.reference  value
+      61:9-61:22 local.scope  _ => [value],
+        61:14-61:21 local.scope  [value]
+          61:15-61:20 local.reference  value
+
+== indents
+3:9-10:2 indent  |x| { …
+  3:13-10:2 indent  { …
+    4:13-4:18 indent  |x| x
+      4:17-4:18 indent  x
+    5:11-5:20 indent  |y| x + y
+      5:15-5:20 indent  x + y
+    7:22-7:35 indent  |z| value + z
+      7:26-7:35 indent  value + z
+    8:23-8:28 indent  other
+12:9-16:2 indent  |input| { …
+  12:17-16:2 indent  { …
+    13:12-13:22 indent  input == 1
+    14:19-14:24 indent  input
+18:8-18:14 indent  1 == 1
+19:11-19:23 indent  crash "oops"
+  19:17-19:23 indent  "oops"
+20:12-20:20 indent  return 2
+  20:19-20:20 indent  2
+21:17-21:20 indent  (3)
+  21:18-21:19 indent  3
+22:10-22:20 indent  {field: 4}
+  22:18-22:19 indent  4
+23:12-23:17 indent  dbg 5
+  23:16-23:17 indent  5
+24:14-24:19 indent  { 6 }
+27:13-27:15 indent  42
+28:14-28:23 indent  plain_int
+29:12-29:25 indent  plain_int + 1
+30:10-30:31 indent  I64.to_f64(plain_int)
+31:9-31:23 indent  [plain_int, 2]
+32:15-32:49 indent  if plain_int == 1 { 1 } else { 2 }
+33:12-33:46 indent  match plain_int { 0 => 1, _ => 2 }
+  33:35-33:36 indent  1
+  33:43-33:44 indent  2
+34:11-34:21 indent  -plain_int
+35:9-35:22 indent  holder.member
+36:10-36:17 indent  called?
+37:10-37:23 indent  Ok(plain_int)
+38:14-38:16 indent  []
+39:18-39:37 indent  |argument| argument
+  39:29-39:37 indent  argument
+40:15-40:28 indent  { plain_int }
+41:10-41:17 indent  items.0
+42:16-42:34 indent  {entry: plain_int}
+  42:24-42:33 indent  plain_int
+43:16-43:32 indent  return plain_int
+  43:23-43:32 indent  plain_int
+44:15-44:27 indent  crash "oops"
+  44:21-44:27 indent  "oops"
+45:23-45:34 indent  (plain_int)
+  45:24-45:33 indent  plain_int
+46:15-46:28 indent  dbg plain_int
+  46:19-46:28 indent  plain_int
+48:10-63:2 indent  |value| { …
+  48:18-63:2 indent  { …
+    49:21-49:22 indent  1
+    50:21-50:26 indent  value
+    51:19-51:28 indent  value + 1
+    52:17-52:34 indent  I64.to_f64(value)
+    53:17-53:24 indent  [value]
+    54:15-54:49 indent  if value == 1 { value } else { 2 }
+    55:18-55:52 indent  match value { 0 => 1, _ => value }
+      55:37-55:38 indent  1
+      55:45-55:50 indent  value
+    56:19-56:25 indent  -value
+    57:12-57:17 indent  value
+    58:19-58:28 indent  value + 2
+    60:14-60:23 indent  value + 1
+    61:14-61:21 indent  [value]
+
+== textobjects
+3:9-10:2 function.around  |x| { …
+  3:10-3:11 parameter.around  x
+    3:10-3:11 parameter.inside  x
+  3:13-10:2 function.inside  { …
+    4:13-4:18 function.around  |x| x
+      4:14-4:15 parameter.around  x
+        4:14-4:15 parameter.inside  x
+      4:17-4:18 function.inside  x
+    5:11-5:20 function.around  |y| x + y
+      5:12-5:13 parameter.around  y
+        5:12-5:13 parameter.inside  y
+      5:15-5:20 function.inside  x + y
+    7:22-7:35 function.around  |z| value + z
+      7:23-7:24 parameter.around  z
+        7:23-7:24 parameter.inside  z
+      7:26-7:35 function.inside  value + z
+12:9-16:2 function.around  |input| { …
+  12:10-12:15 parameter.around  input
+    12:10-12:15 parameter.inside  input
+  12:17-16:2 function.inside  { …
+    13:5-13:22 test.around  expect input == 1
+      13:12-13:22 test.inside  input == 1
+18:1-18:14 test.around  expect 1 == 1
+  18:8-18:14 test.inside  1 == 1
+26:1-26:48 comment.around  # Each declaration body is its own local scope.
+30:21-30:30 parameter.around  plain_int
+  30:21-30:30 parameter.inside  plain_int
+37:13-37:22 parameter.around  plain_int
+  37:13-37:22 parameter.inside  plain_int
+39:18-39:37 function.around  |argument| argument
+  39:19-39:27 parameter.around  argument
+    39:19-39:27 parameter.inside  argument
+  39:29-39:37 function.inside  argument
+48:10-63:2 function.around  |value| { …
+  48:11-48:16 parameter.around  value
+    48:11-48:16 parameter.inside  value
+  48:18-63:2 function.inside  { …
+    52:28-52:33 parameter.around  value
+      52:28-52:33 parameter.inside  value
+    57:5-57:17 test.around  expect value
+      57:12-57:17 test.inside  value
+
+== rainbows
+1:5-1:6 rainbow.bracket  [
+1:11-1:12 rainbow.bracket  ]
+1:13-1:14 rainbow.bracket  {
+1:50-1:51 rainbow.bracket  }
+3:9-10:2 rainbow.scope  |x| { …
+  3:9-3:10 rainbow.bracket  |
+  3:11-3:12 rainbow.bracket  |
+  3:13-10:2 rainbow.scope  { …
+    3:13-3:14 rainbow.bracket  {
+    4:13-4:18 rainbow.scope  |x| x
+      4:13-4:14 rainbow.bracket  |
+      4:15-4:16 rainbow.bracket  |
+      4:17-4:18 rainbow.scope  x
+    5:11-5:20 rainbow.scope  |y| x + y
+      5:11-5:12 rainbow.bracket  |
+      5:13-5:14 rainbow.bracket  |
+      5:15-5:20 rainbow.scope  x + y
+    6:13-6:14 rainbow.bracket  {
+    7:11-7:12 rainbow.bracket  (
+    7:17-7:18 rainbow.bracket  )
+    7:22-7:35 rainbow.scope  |z| value + z
+      7:22-7:23 rainbow.bracket  |
+      7:24-7:25 rainbow.bracket  |
+      7:26-7:35 rainbow.scope  value + z
+    8:12-8:13 rainbow.bracket  (
+    8:18-8:19 rainbow.bracket  )
+    8:23-8:28 rainbow.scope  other
+    9:5-9:6 rainbow.bracket  }
+    10:1-10:2 rainbow.bracket  }
+12:9-16:2 rainbow.scope  |input| { …
+  12:9-12:10 rainbow.bracket  |
+  12:15-12:16 rainbow.bracket  |
+  12:17-16:2 rainbow.scope  { …
+    12:17-12:18 rainbow.bracket  {
+    13:12-13:22 rainbow.scope  input == 1
+    14:19-14:24 rainbow.scope  input
+    16:1-16:2 rainbow.bracket  }
+18:8-18:14 rainbow.scope  1 == 1
+19:11-19:23 rainbow.scope  crash "oops"
+  19:17-19:23 rainbow.scope  "oops"
+20:12-20:20 rainbow.scope  return 2
+  20:19-20:20 rainbow.scope  2
+21:17-21:20 rainbow.scope  (3)
+  21:17-21:18 rainbow.bracket  (
+  21:18-21:19 rainbow.scope  3
+  21:19-21:20 rainbow.bracket  )
+22:10-22:20 rainbow.scope  {field: 4}
+  22:10-22:11 rainbow.bracket  {
+  22:18-22:19 rainbow.scope  4
+  22:19-22:20 rainbow.bracket  }
+23:12-23:17 rainbow.scope  dbg 5
+  23:16-23:17 rainbow.scope  5
+24:14-24:19 rainbow.scope  { 6 }
+  24:14-24:15 rainbow.bracket  {
+  24:18-24:19 rainbow.bracket  }
+27:13-27:15 rainbow.scope  42
+28:14-28:23 rainbow.scope  plain_int
+29:12-29:25 rainbow.scope  plain_int + 1
+30:10-30:31 rainbow.scope  I64.to_f64(plain_int)
+  30:20-30:21 rainbow.bracket  (
+  30:30-30:31 rainbow.bracket  )
+31:9-31:23 rainbow.scope  [plain_int, 2]
+  31:9-31:10 rainbow.bracket  [
+  31:22-31:23 rainbow.bracket  ]
+32:15-32:49 rainbow.scope  if plain_int == 1 { 1 } else { 2 }
+  32:33-32:34 rainbow.bracket  {
+  32:37-32:38 rainbow.bracket  }
+  32:44-32:45 rainbow.bracket  {
+  32:48-32:49 rainbow.bracket  }
+33:12-33:46 rainbow.scope  match plain_int { 0 => 1, _ => 2 }
+  33:28-33:29 rainbow.bracket  {
+  33:35-33:36 rainbow.scope  1
+  33:43-33:44 rainbow.scope  2
+  33:45-33:46 rainbow.bracket  }
+34:11-34:21 rainbow.scope  -plain_int
+35:9-35:22 rainbow.scope  holder.member
+36:10-36:17 rainbow.scope  called?
+37:10-37:23 rainbow.scope  Ok(plain_int)
+  37:12-37:13 rainbow.bracket  (
+  37:22-37:23 rainbow.bracket  )
+38:14-38:16 rainbow.scope  []
+  38:14-38:15 rainbow.bracket  [
+  38:15-38:16 rainbow.bracket  ]
+39:18-39:37 rainbow.scope  |argument| argument
+  39:18-39:19 rainbow.bracket  |
+  39:27-39:28 rainbow.bracket  |
+  39:29-39:37 rainbow.scope  argument
+40:15-40:28 rainbow.scope  { plain_int }
+  40:15-40:16 rainbow.bracket  {
+  40:27-40:28 rainbow.bracket  }
+41:10-41:17 rainbow.scope  items.0
+42:16-42:34 rainbow.scope  {entry: plain_int}
+  42:16-42:17 rainbow.bracket  {
+  42:24-42:33 rainbow.scope  plain_int
+  42:33-42:34 rainbow.bracket  }
+43:16-43:32 rainbow.scope  return plain_int
+  43:23-43:32 rainbow.scope  plain_int
+44:15-44:27 rainbow.scope  crash "oops"
+  44:21-44:27 rainbow.scope  "oops"
+45:23-45:34 rainbow.scope  (plain_int)
+  45:23-45:24 rainbow.bracket  (
+  45:24-45:33 rainbow.scope  plain_int
+  45:33-45:34 rainbow.bracket  )
+46:15-46:28 rainbow.scope  dbg plain_int
+  46:19-46:28 rainbow.scope  plain_int
+48:10-63:2 rainbow.scope  |value| { …
+  48:10-48:11 rainbow.bracket  |
+  48:16-48:17 rainbow.bracket  |
+  48:18-63:2 rainbow.scope  { …
+    48:18-48:19 rainbow.bracket  {
+    49:21-49:22 rainbow.scope  1
+    50:21-50:26 rainbow.scope  value
+    51:19-51:28 rainbow.scope  value + 1
+    52:17-52:34 rainbow.scope  I64.to_f64(value)
+      52:27-52:28 rainbow.bracket  (
+      52:33-52:34 rainbow.bracket  )
+    53:17-53:24 rainbow.scope  [value]
+      53:17-53:18 rainbow.bracket  [
+      53:23-53:24 rainbow.bracket  ]
+    54:15-54:49 rainbow.scope  if value == 1 { value } else { 2 }
+      54:29-54:30 rainbow.bracket  {
+      54:37-54:38 rainbow.bracket  }
+      54:44-54:45 rainbow.bracket  {
+      54:48-54:49 rainbow.bracket  }
+    55:18-55:52 rainbow.scope  match value { 0 => 1, _ => value }
+      55:30-55:31 rainbow.bracket  {
+      55:37-55:38 rainbow.scope  1
+      55:45-55:50 rainbow.scope  value
+      55:51-55:52 rainbow.bracket  }
+    56:19-56:25 rainbow.scope  -value
+    57:12-57:17 rainbow.scope  value
+    58:19-58:28 rainbow.scope  value + 2
+    59:17-59:18 rainbow.bracket  {
+    60:14-60:23 rainbow.scope  value + 1
+    61:14-61:21 rainbow.scope  [value]
+      61:14-61:15 rainbow.bracket  [
+      61:20-61:21 rainbow.bracket  ]
+    62:5-62:6 rainbow.bracket  }
+    63:1-63:2 rainbow.bracket  }
+
+== tags
+3:1-10:2 definition.function  outer = |x| { …
+  3:1-3:6 name  outer
+  4:5-4:18 definition.function  local = |x| x
+    4:5-4:10 name  local
+  5:5-5:20 definition.function  use = |y| x + y
+    5:5-5:8 name  use
+12:1-16:2 definition.function  check = |input| { …
+  12:1-12:6 name  check
+30:10-30:31 reference.call  I64.to_f64(plain_int)
+  30:14-30:20 name  to_f64
+39:1-39:37 definition.function  function_value = |argument| argument
+  39:1-39:15 name  function_value
+48:1-63:2 definition.function  nested = |value| { …
+  48:1-48:7 name  nested
+  52:17-52:34 reference.call  I64.to_f64(value)
+    52:21-52:27 name  to_f64

@@ -1,0 +1,12 @@
+{
+  "repository": "https://github.com/roc-lang/roc",
+  "commit": "f7d1f1982ff2336f39ae36ccdaa2e7e480b01367",
+  "release": "nightly-2026-11-10-f7d1f19",
+  "releaseUrl": "https://github.com/roc-lang/nightlies/releases/tag/nightly-2026-11-10-f7d1f19",
+  "license": "UPL-1.0",
+  "files": {
+    "Builtin.roc": "https://raw.githubusercontent.com/roc-lang/roc/f7d1f1982ff2336f39ae36ccdaa2e7e480b01367/src/build/roc/Builtin.roc",
+    "all_syntax_test.roc": "https://raw.githubusercontent.com/roc-lang/roc/f7d1f1982ff2336f39ae36ccdaa2e7e480b01367/test/echo/all_syntax_test.roc",
+    "LICENSE": "https://raw.githubusercontent.com/roc-lang/roc/f7d1f1982ff2336f39ae36ccdaa2e7e480b01367/LICENSE"
+  }
+}

@@ -1,0 +1,5 @@
+sig : L1-L1
+sig L3-L3
+Owner := L4-L8
+  sig : L5-L5
+  sig L7-L7

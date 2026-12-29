@@ -153,15 +153,14 @@ This writes output to queries-generated/<editor>/...
 Once you've made a change, to test it, run:
 
 ```bash
-tree-sitter generate
-tree-sitter test
+just test-gen
 ```
 
 if you add a new feature you should add a test to one of the test files in `test/corpus/*.txt`
 once you are happy with you changes run
 
 ```bash
-tree-sitter test --update
+just test-update
 ```
 
 and it will update the test files with your new parsed tree
@@ -178,13 +177,41 @@ Common tasks are available via [justfile](justfile):
 - `just generate-check` ensures generated parser files are up-to-date.
 - `just queries-generate` generates editor query outputs.
 - `just queries-check` verifies generated queries are clean.
-- `just ci` runs generate-check, tests, and queries-check.
+- `just fixture-builtin [RELEASE]` downloads the files in [Roc compiler fixtures](#roc-compiler-fixtures) from the Roc commit a nightly was built from. `RELEASE` is a nightly tag such as `nightly-2026-11-10-f7d1f19`, or `latest` (the default).
+- `just queries-snapshot-check` checks the captures of the locals, indents, textobjects, rainbows and tags queries on each `test/fixtures/queries/*.roc` fixture against its `*.captures.txt` snapshot. `just queries-snapshot-update` re-records the snapshots after you review the change. Highlights are tested by `test/highlight`.
+- `just outline-check` checks the Zed outline of each `test/fixtures/outline/*.roc` fixture against its `*.outline.txt` snapshot. `just outline-update` re-records the snapshots after you review the change.
+- `just ci` runs generated-artifact checks, parser metrics, corpus and highlight tests, query checks, query snapshots, the outline check, and the upstream fixture parse.
 
 ### CI helpers
 
 The following npm scripts are designed for CI:
 
 - `npm run ts:generate-check` ensures parser generation is clean.
-- `npm run ts:test` runs parser tests.
+- `npm run ts:test` runs parser and highlight tests.
 - `npm run queries:check` validates query templating output.
-- `npm run ci` runs all checks.
+- `npm run queries:snapshot-check` checks the non-highlight query snapshots.
+- `npm run outline:check` checks the Zed outline snapshots.
+- `npm run fixtures:parse` parses the [Roc compiler fixtures](#roc-compiler-fixtures) and fails on any syntax error.
+- `npm run ci` runs all of the above.
+
+### Roc compiler fixtures
+
+`test/fixtures/roc-compiler/` holds files copied unchanged from the Roc compiler
+repository:
+
+- `Builtin.roc`, from `src/build/roc/Builtin.roc`.
+- `all_syntax_test.roc`, from `test/echo/all_syntax_test.roc`.
+- `LICENSE` is the Roc license that covers both files.
+
+`npm run fixtures:parse` parses both files and fails if either contains a syntax error.
+
+The copied files are Roc software under **UPL-1.0**, not this repository's ISC
+license. Copyright © 2019 Richard Feldman and subsequent Roc authors <roc-lang.org/authors>.
+
+`source.json` records the [Roc nightly](https://github.com/roc-lang/nightlies/releases)
+the files come from, the Roc commit that nightly was built from, and each file's
+download URL.
+
+To update the fixtures, run `just fixture-builtin` for the latest nightly, or
+`just fixture-builtin nightly-YYYY-MM-DD-<commit>` for a specific one. Set
+`GITHUB_TOKEN` if GitHub API rate limits block it.

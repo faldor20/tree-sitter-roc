@@ -132,13 +132,15 @@ function applyMappingToContent(content, mapping) {
       if (trimmed.startsWith(";")) {
         return line;
       }
-      return line.replace(captureRegex, (match, name) => {
-        const mapped = mapping[name];
-        if (mapped === null || mapped === "" || mapped === false) {
-          return "";
-        }
-        return normalizeCaptureName(mapped);
-      });
+      return line
+        .replace(captureRegex, (match, name) => {
+          const mapped = mapping[name];
+          if (mapped === null || mapped === "" || mapped === false) {
+            return "";
+          }
+          return normalizeCaptureName(mapped);
+        })
+        .trimEnd();
     })
     .join("\n");
 }
@@ -178,6 +180,144 @@ function assertMappingComplete(mapping, captures, contextLabel) {
     missing.sort();
     throw new Error(`Missing mappings for ${contextLabel}: ${missing.join(", ")}`);
   }
+}
+
+// Return the predicate or directive name that begins a parenthesized group,
+// given the offset just past its "(", or null when the group is not one.
+// Tree-sitter skips whitespace and ";" comments between "(" and "#".
+// Predicate names end in "?" and directive names end in "!".
+function predicateNameAfter(content, offset) {
+  // A comment must run to its line end so backtracking cannot stop inside it.
+  const match = /^(?:\s|;[^\n]*(?:\n|$))*(#[A-Za-z-]+[?!])/.exec(content.slice(offset));
+  return match ? match[1] : null;
+}
+
+// Return top-level query patterns and their capture locations. Strings and
+// comments are opaque so punctuation and @ signs inside them are not syntax.
+//
+// Each pattern's `text` begins at `start` and covers, in order:
+// - Its leading comment lines: every whole comment line after the previous
+//   pattern's end. Comments before the first pattern belong to it.
+// - The pattern itself, including top-level trailing captures and quantifiers.
+// - A comment on the same line as the pattern's last token, which is the
+//   pattern's inline trailing comment.
+// Comments after the last pattern describe no pattern and are not returned.
+function scanQuery(content) {
+  const patterns = [];
+  let start = -1;
+  // Offset just past the previous pattern's text; leading comments start here.
+  let owned = 0;
+  // Offset just past the current pattern's last non-comment token.
+  let end = -1;
+  const stack = [];
+  let captures = [];
+  let inString = false;
+  let inComment = false;
+  const finish = () => {
+    // Extend over an inline comment that shares the pattern's last line.
+    let stop = end;
+    const inline = /^[ \t]*;[^\r\n]*/.exec(content.slice(end));
+    if (inline) stop = end + inline[0].length;
+    // Leading comments start at the beginning of the first non-blank line.
+    let lead = owned;
+    while (lead < start && /\s/.test(content[lead])) lead += 1;
+    if (lead < start) lead = Math.max(owned, content.lastIndexOf("\n", lead) + 1);
+    else lead = start;
+    patterns.push({ start: lead, code: start, text: content.slice(lead, stop).trimEnd(), captures });
+    owned = stop;
+    start = -1;
+    captures = [];
+  };
+  for (let i = 0; i < content.length; i += 1) {
+    const ch = content[i];
+    if (start >= 0 && stack.length === 0 && !inString && !inComment &&
+        (ch === "(" || ch === "[" || ch === '"')) {
+      finish();
+    }
+    if (inComment) {
+      if (ch === "\n") inComment = false;
+      continue;
+    }
+    if (inString) {
+      if (ch === "\\") i += 1;
+      else if (ch === '"') { inString = false; end = i + 1; }
+      continue;
+    }
+    if (start >= 0 && !/\s/.test(ch) && ch !== ";") end = i + 1;
+    if (ch === ";") {
+      inComment = true;
+    } else if (ch === '"') {
+      if (start < 0) start = i;
+      inString = true;
+    } else if (ch === "(" || ch === "[") {
+      if (start < 0) start = i;
+      stack.push({ close: ch === "(" ? ")" : "]",
+        predicate: ch === "(" && predicateNameAfter(content, i + 1) !== null });
+    } else if (ch === ")" || ch === "]") {
+      if (stack.pop()?.close !== ch) throw new Error(`Unbalanced query near offset ${i}`);
+    } else if (ch === "@" && start >= 0) {
+      const match = /^@([A-Za-z0-9_.-]+)/.exec(content.slice(i));
+      if (match) {
+        captures.push({ start: i, end: i + match[0].length, name: match[1],
+          predicate: stack.at(-1)?.predicate || false });
+        i += match[0].length - 1;
+        end = i + 1;
+      }
+    }
+  }
+  if (stack.length || inString) throw new Error("Incomplete query pattern");
+  if (start >= 0) finish();
+  return patterns;
+}
+
+// Group patterns into ";; feature: <name>" sections for Emacs treesit.
+// Emacs uses its own predicate syntax, so patterns with a predicate or
+// directive are left out.
+function sectionedContent(content, mapping) {
+  const patterns = scanQuery(content);
+  const seen = new Set(patterns.flatMap((pattern) => pattern.captures.map((capture) => capture.name)));
+  assertMappingComplete(mapping, seen, "sectioned query");
+  const sections = [];
+  for (const pattern of patterns) {
+    if (pattern.captures.some(({ predicate }) => predicate)) continue;
+    const features = new Set();
+    let retained = false;
+    for (const { name } of pattern.captures) {
+      const value = mapping[name];
+      if (value !== null && value !== false && value !== "") {
+        retained = true;
+        if (!value || typeof value !== "object" ||
+            typeof value.capture !== "string" || typeof value.feature !== "string" ||
+            !value.capture || !value.feature) {
+          throw new Error(`Expected capture and feature for @${name}`);
+        }
+        features.add(value.feature);
+      }
+    }
+    if (!retained) continue;
+    if (features.size !== 1) {
+      throw new Error(`Mixed features in pattern: ${pattern.text}`);
+    }
+    const feature = [...features][0];
+    let text = pattern.text;
+    for (const capture of [...pattern.captures].reverse()) {
+      const value = mapping[capture.name];
+      const replacement = value === null || value === false || value === ""
+        ? "" : normalizeCaptureName(value.capture);
+      text = text.slice(0, capture.start - pattern.start) + replacement +
+        text.slice(capture.end - pattern.start);
+    }
+    // Leading comments hold only comments and whitespace, so the edits above
+    // never change their length. Collapse their blank-line runs to one line.
+    const lead = pattern.code - pattern.start;
+    text = text.slice(0, lead).replace(/\n(?:[ \t]*\n)+/g, "\n\n") + text.slice(lead);
+    if (!sections.length || sections[sections.length - 1].feature !== feature) {
+      sections.push({ feature, patterns: [] });
+    }
+    sections[sections.length - 1].patterns.push(text.trimEnd());
+  }
+  return sections.map(({ feature, patterns }) =>
+    `;; feature: ${feature}\n${patterns.join("\n\n")}`).join("\n\n") + "\n";
 }
 
 async function ensureDir(dirPath) {
@@ -231,10 +371,17 @@ async function main() {
       const fileKey = path.basename(scmPath, ".scm");
       const mappingForFile =
         mappingRoot && typeof mappingRoot === "object" ? mappingRoot[fileKey] : null;
-      const captures = collectCaptures(content);
+      // `false` skips a query family for this editor.
+      if (mappingForFile === false) continue;
+      const sectioned = Boolean(mappingRoot.$options?.featureSections);
+      const captures = sectioned
+        ? new Set(scanQuery(content).flatMap((pattern) => pattern.captures.map(({ name }) => name)))
+        : collectCaptures(content);
       const contextLabel = `${editorName}/${fileKey}`;
       assertMappingComplete(mappingForFile, captures, contextLabel);
-      const output = applyMappingToContent(content, mappingForFile);
+      const output = sectioned
+        ? sectionedContent(content, mappingForFile)
+        : applyMappingToContent(content, mappingForFile);
 
       const relativePath = path.relative(rootDir, scmPath);
       const outputPath = path.join(outDir, editorName, relativePath);
@@ -247,7 +394,11 @@ async function main() {
   console.log(`Generated queries for: ${editorList}`);
 }
 
-main().catch((error) => {
-  console.error(error instanceof Error ? error.message : error);
-  process.exit(1);
-});
+if (require.main === module) {
+  main().catch((error) => {
+    console.error(error instanceof Error ? error.message : error);
+    process.exit(1);
+  });
+}
+
+module.exports = { scanQuery, sectionedContent, applyMappingToContent };
