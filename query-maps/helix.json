@@ -94,6 +94,8 @@
   },
   "locals": {
     "local.definition": "local.definition",
+    "local.definition.function": "local.definition.function",
+    "local.definition.variable": "local.definition.variable",
     "local.definition.variable.parameter": "local.definition.variable.parameter",
     "local.reference": "local.reference",
     "local.scope": "local.scope"
